@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生理心理学 · 学科大纲与近两年周度进展</title>
+<meta name="description" content="生理心理学五篇十六章学科大纲，及 2024-12 至 2026-12 每周论文、综述与会议进展（ChatGPT 与 Gemini 调研整合版）。">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+<header class="hero">
+  <div class="hero-inner">
+    <div>
+      <p class="eyebrow">Physiological Psychology · Living Syllabus</p>
+      <h1>生理心理学<span>学科大纲与近两年周度进展</span></h1>
+      <p class="lead">五篇 · 十六章 · 五十八节。每章附 <b id="h-range"></b> 共 105 个自然周的论文、综述与学术会议进展，按周倒序排列；没有收录的周留空。</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-view="outline">大纲 · 章节进展</button>
+  <button role="tab" aria-selected="false" data-view="heat">周度热力图</button>
+  <button role="tab" aria-selected="false" data-view="about">数据来源与说明</button>
+</div>
+
+<div class="layout">
+  <aside id="side">
+    <div class="side-head">
+      <strong>学科目录</strong>
+      <button class="ghost" id="collapse-all" title="全部收起">全部收起</button>
+    </div>
+    <nav id="toc"></nav>
+  </aside>
+
+  <main id="main">
+    <section class="toolbar" id="toolbar">
+      <input id="q" type="search" placeholder="搜索标题、期刊、观点、作者… 例如 睡眠 / Nature / 多巴胺">
+      <div class="chips" id="type-chips"></div>
+      <div class="row">
+        <label>时间
+          <select id="range">
+            <option value="all">全部（2024-12 → 2026-12）</option>
+            <option value="2026H2">2026 下半年</option>
+            <option value="2026H1">2026 上半年</option>
+            <option value="2025H2">2025 下半年</option>
+            <option value="2025H1">2025 上半年</option>
+            <option value="2024">2024-12</option>
+          </select>
+        </label>
+        <label>来源
+          <select id="src">
+            <option value="all">ChatGPT + Gemini</option>
+            <option value="Gemini">Gemini 收录</option>
+            <option value="ChatGPT">ChatGPT 收录</option>
+            <option value="both">双方共同收录</option>
+          </select>
+        </label>
+        <label class="switch"><input type="checkbox" id="empty"> 显示无进展的空周</label>
+        <span class="count" id="count"></span>
+      </div>
+    </section>
+
+    <div id="view-outline"></div>
+    <div id="view-heat" hidden></div>
+    <div id="view-about" hidden></div>
+  </main>
+</div>
+<footer>按 ChatGPT 与 Gemini 两份调研整合 · 生成于 <span id="gen"></span> · 核心观点不超过 200 字 · 点击条目可查看原文与引用</footer>
+<button id="top" class="fab" title="回到顶部" aria-label="回到顶部">↑</button>
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
