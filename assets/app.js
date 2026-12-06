@@ -215,6 +215,93 @@
     </div>`;
   }
 
+  /* ---------- mind map ---------- */
+  const MCOL = ['#4f46e5', '#0891b2', '#db2777', '#ea580c', '#16a34a'];
+  const LEAF_N = 12;
+  const opened = new Set(['root', ...D.modules.map(m => m.id)]);
+  let zoom = 1;
+  const short = (s, n) => s.length > n ? s.slice(0, n) + '…' : s;
+  function nd(k, cls, inner, n, hasKids) {
+    const pm = hasKids ? `<span class="pm">${opened.has(k) ? '−' : '+'}</span>` : '';
+    return `<button class="nd ${cls}" data-k="${esc(k)}">${inner}${n != null ? `<span class="cnt">${n}</span>` : ''}${pm}</button>`;
+  }
+  function renderMind() {
+    const items = D.items.filter(match);
+    const bySec = {}, byCh = {}, byMod = {};
+    items.forEach(x => { (bySec[x.ch + '|' + x.sec] ||= []).push(x); byCh[x.ch] = (byCh[x.ch] || 0) + 1; });
+    D.modules.forEach(m => byMod[m.id] = m.chapters.reduce((a, c) => a + (byCh[c] || 0), 0));
+    const leafs = (key, list) => {
+      const all = opened.has('m' + key), show = all ? list : list.slice(0, LEAF_N);
+      return show.map(x => `<li>${nd('i' + x.id + '|' + x.ch, 'it', `<span class="dot dot-${x.type}"></span><span class="d">${x.date}</span><span>${hl(short(x.cn || x.title, 44))}</span><span class="tg">${esc(short(x.venue, 22))}</span>`)}</li>`).join('') +
+        (list.length > LEAF_N ? `<li>${nd('m' + key, 'more', all ? '收起，只看最新 ' + LEAF_N + ' 条' : `展开其余 ${list.length - LEAF_N} 条…`)}</li>` : '');
+    };
+    const html = `<ul><li>${nd('root', 'root', '生理心理学', items.length, true)}${opened.has('root') ? `<ul>${D.modules.map((m, mi) => `
+      <li style="--bc:${MCOL[mi]}">${nd(m.id, 'mod', `${esc(m.code)}　${esc(m.title)}`, byMod[m.id], true)}${opened.has(m.id) ? `<ul>${m.chapters.map(id => {
+        const c = chMap[id], ck = 'c' + id;
+        return `<li>${nd(ck, 'ch', `${esc(c.code)}　${esc(c.title.replace(/（.*?）/, ''))}`, byCh[id] || 0, true)}${opened.has(ck) ? `<ul>${c.sections.map(s => {
+          const sk = 's' + id + '|' + s.code, list = (bySec[id + '|' + s.code] || []);
+          return `<li>${nd(sk, 'sec', `§${esc(s.code)}　${esc(s.title)}`, list.length, list.length > 0)}${opened.has(sk) && list.length ? `<ul>${leafs(sk, list)}</ul>` : ''}</li>`;
+        }).join('')}</ul>` : ''}</li>`;
+      }).join('')}</ul>` : ''}</li>`).join('')}</ul>` : ''}</li></ul>`;
+    const v = $('#view-mind');
+    if (!v.firstChild) {
+      v.innerHTML = `<div class="mm-bar">
+        <button data-a="chap">展开到章</button><button data-a="sec">展开到小节</button><button data-a="fold">只看五篇</button>
+        <span style="width:10px"></span><button data-a="zo">－</button><span id="zv">100%</span><button data-a="zi">＋</button><button data-a="z1">适应宽度</button>
+        <span class="mm-legend" style="margin-left:auto"><span><i class="dot-期刊论文"></i>期刊论文</span><span><i class="dot-综述/荟萃"></i>综述 / 荟萃</span><span><i class="dot-会议"></i>会议</span><span>点击节点展开 · 点击条目看详情 · 拖动画布平移 · Ctrl+滚轮缩放</span></span></div>
+        <div class="mm-wrap" id="mmw"><div class="mm" id="mm"></div></div>`;
+      $$('.mm-bar [data-a]', v).forEach(b => b.onclick = () => mmAction(b.dataset.a));
+      $('#mm').addEventListener('click', mmClick);
+      pan($('#mmw'));
+      $('#mmw').addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); setZoom(zoom * (e.deltaY < 0 ? 1.1 : 0.9)); } }, { passive: false });
+    }
+    $('#mm').innerHTML = html;
+  }
+  function setZoom(z) { zoom = Math.min(2, Math.max(0.3, z)); $('#mm').style.zoom = zoom; $('#zv').textContent = Math.round(zoom * 100) + '%'; }
+  function mmAction(a) {
+    if (a === 'zo') return setZoom(zoom - 0.1);
+    if (a === 'zi') return setZoom(zoom + 0.1);
+    if (a === 'z1') { const w = $('#mmw'); setZoom(1); return setZoom(Math.min(1, (w.clientWidth - 20) / $('#mm').scrollWidth)); }
+    opened.clear(); opened.add('root'); D.modules.forEach(m => opened.add(m.id));
+    if (a === 'chap' || a === 'sec') D.chapters.forEach(c => opened.add('c' + c.id));
+    if (a === 'sec') D.chapters.forEach(c => c.sections.forEach(s => opened.add('s' + c.id + '|' + s.code)));
+    renderMind();
+  }
+  function mmClick(e) {
+    const b = e.target.closest('.nd'); if (!b || moved) return;
+    const k = b.dataset.k;
+    if (k[0] === 'i') return openItem(k.slice(1));
+    if (opened.has(k)) opened.delete(k); else opened.add(k);
+    renderMind();
+    const nb = $(`#mm [data-k="${CSS.escape(k)}"]`);
+    if (nb) { const kids = nb.parentElement.querySelector(':scope>ul'); if (kids) kids.scrollIntoView({ block: 'nearest', inline: 'nearest' }); nb.scrollIntoView({ block: 'nearest', inline: 'nearest' }); nb.focus({ preventScroll: true }); }
+  }
+  function openItem(key) {
+    const cut = key.lastIndexOf('|'), id = key.slice(0, cut), ch = +key.slice(cut + 1);
+    const x = D.items.find(i => i.id === id && i.ch === ch); if (!x) return;
+    const c = chMap[x.ch], s = c.sections.find(s => s.code === x.sec), m = D.modules.find(m => m.chapters.includes(x.ch));
+    $('#drawer-body').innerHTML = `<div class="path">${esc(m.code)} › ${esc(c.code)} ${esc(c.title)} › §${esc(x.sec)} ${esc(s ? s.title : '')}<br>${x.week}（发表 ${x.date}）</div>` + card(x).replace('<details>', '<details open>') +
+      `<p style="font-size:13px"><a href="#ch-${x.ch}" id="go-ch">在“大纲 · 章节进展”中查看这一周 →</a></p>`;
+    $('#drawer').hidden = false;
+    $('#drawer [data-copy]').onclick = () => copy($('#drawer .cite').textContent);
+    $('#go-ch').onclick = ev => { ev.preventDefault(); $('#drawer').hidden = true; goto(x.ch, x.week); };
+    $('#drawer-x').focus();
+  }
+  $('#drawer-x').onclick = () => { $('#drawer').hidden = true; };
+  $('#drawer').addEventListener('click', e => { if (e.target.id === 'drawer') $('#drawer').hidden = true; });
+  addEventListener('keydown', e => { if (e.key === 'Escape') $('#drawer').hidden = true; });
+  let moved = false;
+  function pan(w) {
+    let sx, sy, sl, stp, down = false;
+    w.addEventListener('pointerdown', e => { if (e.button) return; down = true; moved = false; sx = e.clientX; sy = e.clientY; sl = w.scrollLeft; stp = w.scrollTop; });
+    addEventListener('pointermove', e => {
+      if (!down) return; const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved && Math.hypot(dx, dy) < 5) return;
+      moved = true; w.classList.add('drag'); w.scrollLeft = sl - dx; w.scrollTop = stp - dy;
+    });
+    addEventListener('pointerup', () => { down = false; w.classList.toggle('drag', false); setTimeout(() => { moved = false; }, 0); });
+  }
+
   /* ---------- navigation ---------- */
   function goto(id, week) {
     setView('outline');
@@ -230,9 +317,12 @@
   }
   function setView(v) {
     $$('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.view === v));
-    ['outline', 'heat', 'about'].forEach(k => $('#view-' + k).hidden = k !== v);
+    ['mind', 'outline', 'heat', 'about'].forEach(k => $('#view-' + k).hidden = k !== v);
     $('#toolbar').hidden = v === 'about';
+    document.body.classList.toggle('mind-mode', v === 'mind');
+    $('#empty').parentElement.hidden = v !== 'outline';
     if (v === 'heat') renderHeat();
+    if (v === 'mind') renderMind();
   }
 
   /* ---------- controls ---------- */
@@ -259,6 +349,10 @@
       if (d.open) fillChapter(id);
     });
     if (!$('#view-heat').hidden) renderHeat();
+    if (openMatches && state.q.trim()) {
+      D.items.filter(match).forEach(x => { opened.add('c' + x.ch); opened.add('s' + x.ch + '|' + x.sec); opened.add(D.modules.find(m => m.chapters.includes(x.ch)).id); });
+    }
+    if (!$('#view-mind').hidden) renderMind();
   }
 
   /* active TOC highlight */
@@ -269,5 +363,5 @@
   renderToc(); renderOutline(); renderAbout();
   $$('details.ch').forEach(d => io.observe(d));
   const m = location.hash.match(/^#ch-(\d+)/);
-  if (m) goto(+m[1]); else $('#ch-1').open = true;
+  if (m) goto(+m[1]); else { $('#ch-1').open = true; setView('mind'); }
 })();

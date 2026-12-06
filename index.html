@@ -21,7 +21,8 @@
 </header>
 
 <div class="tabs" role="tablist">
-  <button role="tab" aria-selected="true" data-view="outline">大纲 · 章节进展</button>
+  <button role="tab" aria-selected="true" data-view="mind">思维导图</button>
+  <button role="tab" aria-selected="false" data-view="outline">大纲 · 章节进展</button>
   <button role="tab" aria-selected="false" data-view="heat">周度热力图</button>
   <button role="tab" aria-selected="false" data-view="about">数据来源与说明</button>
 </div>
@@ -63,12 +64,14 @@
       </div>
     </section>
 
-    <div id="view-outline"></div>
+    <div id="view-mind"></div>
+    <div id="view-outline" hidden></div>
     <div id="view-heat" hidden></div>
     <div id="view-about" hidden></div>
   </main>
 </div>
 <footer>按 ChatGPT 与 Gemini 两份调研整合 · 生成于 <span id="gen"></span> · 核心观点不超过 200 字 · 点击条目可查看原文与引用</footer>
+<div id="drawer" class="drawer" hidden><div class="drawer-in"><button class="x" id="drawer-x" aria-label="关闭">×</button><div id="drawer-body"></div></div></div>
 <button id="top" class="fab" title="回到顶部" aria-label="回到顶部">↑</button>
 <script src="assets/data.js"></script>
 <script src="assets/app.js"></script>

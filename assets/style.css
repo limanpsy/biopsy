@@ -152,3 +152,49 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:20px 20px 40p
   .ch-meta{grid-column:1/-1;text-align:left;display:flex;gap:10px;align-items:center}
   .ch-meta b{display:inline}
 }
+
+/* ---------- mind map ---------- */
+body.mind-mode .layout{grid-template-columns:minmax(0,1fr)}
+body.mind-mode aside{display:none}
+.mm-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.mm-bar button{border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:4px 12px}
+.mm-wrap{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:auto;height:calc(100vh - 230px);min-height:520px;cursor:grab;position:relative;
+  background-image:radial-gradient(var(--line) 1px,transparent 1px);background-size:22px 22px}
+.mm-wrap.drag{cursor:grabbing;user-select:none}
+.mm{padding:40px 60px 60px 30px;transform-origin:0 0;width:max-content}
+.mm ul{list-style:none;margin:0;padding:0 0 0 26px;position:relative}
+.mm>ul{padding-left:0}
+.mm ul ul::before{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--bc,var(--line))}
+.mm li{display:flex;align-items:center;position:relative;padding:3px 0 3px 26px}
+.mm>ul>li{padding-left:0}
+.mm ul ul>li::before{content:"";position:absolute;left:0;top:0;bottom:0;border-left:2px solid var(--bc,var(--line))}
+.mm ul ul>li::after{content:"";position:absolute;left:0;top:50%;width:26px;border-top:2px solid var(--bc,var(--line))}
+.mm ul ul>li:first-child::before{top:50%}
+.mm ul ul>li:last-child::before{bottom:50%}
+.mm ul ul>li:only-child::before{display:none}
+.nd{position:relative;z-index:1;border:2px solid var(--bc,var(--line));background:var(--panel);border-radius:12px;padding:6px 12px;max-width:300px;line-height:1.35;font-size:13px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;flex:none}
+.nd:hover{box-shadow:0 0 0 4px color-mix(in srgb,var(--bc,var(--accent)) 20%,transparent)}
+.nd .cnt{font-size:11px;font-variant-numeric:tabular-nums;background:color-mix(in srgb,var(--bc,var(--accent)) 16%,transparent);color:var(--ink);border-radius:999px;padding:0 7px;white-space:nowrap}
+.nd .tg{font-size:11px;color:var(--muted);white-space:nowrap}
+.nd .pm{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:var(--bc,var(--accent));color:#fff;flex:none}
+.nd.root{font-size:22px;font-weight:800;padding:14px 22px;border-radius:18px;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border:0}
+.nd.mod{font-weight:800;font-size:15px;background:var(--bc);color:#fff;border-color:var(--bc)}
+.nd.mod .cnt{background:rgba(255,255,255,.25);color:#fff}
+.nd.ch{font-weight:700;font-size:14px;background:color-mix(in srgb,var(--bc) 10%,var(--panel))}
+.nd.sec{font-weight:600}
+.nd.it{border-width:1px;border-radius:8px;max-width:420px;font-size:12.5px;padding:5px 10px}
+.nd.it .d{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap;font-size:11px}
+.nd.it .dot{width:8px;height:8px;border-radius:50%;flex:none}
+.dot-期刊论文{background:var(--t-paper)}.dot-综述\/荟萃{background:var(--t-review)}.dot-会议{background:var(--t-conf)}
+.nd.it.hit{background:#fef3c7;color:#1f2937}
+.nd.more{border-style:dashed;color:var(--muted);font-size:12px}
+.mm-legend{display:flex;gap:14px;align-items:center;font-size:12px;color:var(--muted);flex-wrap:wrap}
+.mm-legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.drawer{position:fixed;inset:0;z-index:40;background:rgba(10,14,30,.35);display:flex;justify-content:flex-end}
+.drawer[hidden]{display:none}
+.drawer-in{width:min(560px,100%);height:100%;overflow:auto;background:var(--bg);padding:22px;box-shadow:-10px 0 40px rgba(0,0,0,.2);position:relative}
+.drawer .x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:26px;color:var(--muted)}
+.drawer h3{margin:0 30px 4px 0;font-size:16px}
+.drawer .path{font-size:12px;color:var(--muted);margin-bottom:12px}
+.drawer .it details{display:block}
+@media (max-width:960px){.mm-wrap{height:70vh}}
