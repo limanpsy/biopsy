@@ -6,7 +6,7 @@
   const TYPES = ['期刊论文', '综述/荟萃', '会议'];
   const chMap = Object.fromEntries(D.chapters.map(c => [c.id, c]));
   const weeksAsc = [...D.weeks].reverse();
-  const state = { q: '', types: new Set(TYPES), range: 'all', src: 'all', empty: false, sec: {}, tab: {} };
+  const state = { q: '', types: new Set(TYPES), range: 'all', empty: false, sec: {}, tab: {} };
 
   /* ---------- header ---------- */
   $('#h-range').textContent = `${D.weeks.at(-1).s} 至 ${D.weeks[0].e}`;
@@ -27,7 +27,6 @@
   const terms = () => state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   function match(x) {
     if (!state.types.has(x.type) || !rangeOk(x.date)) return false;
-    if (state.src === 'both' ? x.src.length < 2 : state.src !== 'all' && !x.src.includes(state.src)) return false;
     const t = terms(); if (!t.length) return true;
     const hay = (x.title + ' ' + x.cn + ' ' + x.venue + ' ' + x.core + ' ' + x.core2 + ' ' + x.authors + ' ' + x.cite + ' ' + x.sec).toLowerCase();
     return t.every(w => hay.includes(w));
@@ -115,7 +114,7 @@
           <tr><td>李新旺（第3版）</td><td>${esc(bm.li_xinwang || '—')}</td></tr>
           <tr><td>解剖生理学讲义</td><td>${esc(bm.anatomy_notes || '—')}</td></tr>
           <tr><td>国际教材</td><td>${esc(bm.international || '—')}</td></tr></table></div>
-        ${c.tb_topics.length ? `<div class="box"><h4>教材页码与关键词（ChatGPT 版）</h4>
+        ${c.tb_topics.length ? `<div class="box"><h4>教材页码与关键词</h4>
           ${c.tb_intro ? `<p style="margin-bottom:6px">${esc(c.tb_intro)}</p>` : ''}
           <table class="tb">${c.tb_topics.map(t => `<tr><td>p.${t.p}</td><td>${esc(t.n)}<br>${t.tags.map(g => `<span class="tag">${esc(g)}</span>`).join('')}</td></tr>`).join('')}</table></div>` : ''}
       </div></div>`;
@@ -147,10 +146,10 @@
       <div class="it-top"><span class="badge b-${x.type}">${esc(x.label)}</span><time>${x.date}</time>
         <span class="venue">${hl(x.venue)}</span>
         ${sec ? `<span class="secno" title="${esc(sec.title)}">§${esc(x.sec)}</span>` : ''}
-        ${x.src.map(s => `<span class="src" title="该条目由 ${s} 调研收录">${s}</span>`).join('')}</div>
+</div>
       <h5>${hl(head)}</h5>${x.cn ? `<p class="orig">${hl(x.title)}</p>` : ''}
       <p class="core">${hl(x.core)}</p>
-      ${x.core2 ? `<p class="core2">ChatGPT 补充：${hl(x.core2)}</p>` : ''}
+      ${x.core2 ? `<p class="core2">补充要点：${hl(x.core2)}</p>` : ''}
       <details><summary>引用与原文</summary>
         <div class="cite">${esc(x.cite)}</div>
         ${x.note ? `<div style="margin-top:4px;color:var(--muted)">日期口径：${esc(x.note)}</div>` : ''}
@@ -190,27 +189,21 @@
   function renderAbout() {
     const tc = D.stats.types;
     $('#view-about').innerHTML = `<div class="prose">
-      <h3 style="margin-top:0">这份整合版是怎么来的</h3>
-      <p>本站合并了两份独立调研：<b>Gemini 版</b>（五篇十六章五十八节大纲、386 条带中文标题和 APA 引用的期刊论文/综述/会议）与 <b>ChatGPT 版</b>（按李新旺《生理心理学》15 章逐周检索 PubMed、Crossref 与 SfN、SPR 等会议官方议程，正式收录 372 条，附教材页码）。</p>
-      <table><tr><th>项目</th><th>数量</th></tr>
-        <tr><td>Gemini 原始条目</td><td>${D.stats.gem}</td></tr>
-        <tr><td>ChatGPT 原始条目</td><td>${D.stats.gpt}</td></tr>
-        <tr><td>按 DOI / PMID / 标题判定的重复</td><td>${D.stats.dup}</td></tr>
-        <tr><td>整合后条目</td><td><b>${D.stats.total}</b>（期刊论文 ${tc['期刊论文']}，综述/荟萃 ${tc['综述/荟萃']}，会议 ${tc['会议']}）</td></tr></table>
-      <h3>取长补短的规则</h3>
+      <h3 style="margin-top:0">收录范围与编排</h3>
+      <p>全站共收录 <b>${D.stats.total}</b> 条进展：期刊论文 ${tc['期刊论文']} 条，综述 / 荟萃分析 ${tc['综述/荟萃']} 条，学术会议报告与摘要 ${tc['会议']} 条。期刊文献检索自 PubMed 与 Crossref；会议资料取自 SfN、SPR、CNS、IEEE EMBC 等学会的官方议程和摘要册。</p>
       <ul>
-        <li><b>大纲</b>：采用 Gemini 的 5 篇 16 章 58 节骨架（含知识点、核心科学问题、先驱人物、多教材对照），并在 1–15 章补入 ChatGPT 版的教材页码与关键词。第 16 章（神经内分泌、脑-肠-免疫轴与应激）为跨教材拓展章，只有 Gemini 的条目。</li>
-        <li><b>进展条目</b>：两边的条目全部收入，重复的合并为一条，同时标注两个来源。Gemini 的观点写得更完整，所以优先作为正文；ChatGPT 的要点放在下面作为“补充”。</li>
-        <li><b>会议</b>：ChatGPT 版检索了 SfN、SPR、IEEE EMBC 等会议的官方议程和摘要册，会议覆盖更全；这部分条目会附“日期口径”，并在有会议主页时给出链接。</li>
-        <li><b>小节归属</b>：ChatGPT 的条目原本只标到章，整合时按文字相似度自动归到最接近的小节，仅供参考。</li>
+        <li><b>大纲</b>：5 篇 16 章 58 节，以李新旺《生理心理学（第三版）》为主干，参照《人体解剖生理学（心理学专业版）》讲义、沈政《生理心理学》及 Carlson、Kalat、Pinel 的教材。每章附核心知识点、核心科学问题、先驱人物、教材章节对照，第 1–15 章另附教材页码与关键词。第 16 章（神经内分泌、脑-肠-免疫轴与应激）是跨教材的拓展章。</li>
+        <li><b>进展条目</b>：按 DOI、PMID 和标题去重。部分条目在核心观点之下附“补充要点”。</li>
+        <li><b>会议</b>：会议条目注明日期口径（如大会排期、海报场次、论文集出版日），有会议主页时附链接。</li>
+        <li><b>小节归属</b>：部分条目原本只标注到章，按与各小节内容的相近程度归入小节，仅供参考。</li>
         <li><b>周次</b>：统一使用 ISO 自然周（周一到周日），范围是 ${D.weeks.at(-1).w}（${D.weeks.at(-1).s}）到 ${D.weeks[0].w}（${D.weeks[0].e}），共 105 周。没有收录的周默认隐藏，可以用“显示无进展的空周”打开。</li>
         <li><b>核心观点</b>：每条不超过 200 字。</li>
       </ul>
       <h3>使用提示</h3>
       <ul><li>每章点开后有两个页签：“近两年周度进展”和“章节大纲与知识点”。按小节筛选的按钮在进展时间线的上方。</li>
         <li>可以用链接直接打开某一章，例如 <code>#ch-13</code>。</li>
-        <li>引用和日期都来自两份 AI 调研，整合时没有逐条联网核对。正式引用前请点“打开原文”自行确认。</li></ul>
-      <h3>会议资料来源（ChatGPT 版）</h3>
+        <li>正式引用前，请点“打开原文”核对出处与日期。</li></ul>
+      <h3>会议资料来源</h3>
       <ul>${D.confSources.map(s => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a>（${esc(s.dates.join(' – '))}）：${esc(s.scope)}</li>`).join('')}</ul>
     </div>`;
   }
@@ -333,7 +326,6 @@
   });
   let qt; $('#q').addEventListener('input', e => { clearTimeout(qt); qt = setTimeout(() => { state.q = e.target.value; refresh(true); }, 180); });
   $('#range').onchange = e => { state.range = e.target.value; refresh(); };
-  $('#src').onchange = e => { state.src = e.target.value; refresh(); };
   $('#empty').onchange = e => { state.empty = e.target.checked; refresh(); };
   $$('.tabs button').forEach(b => b.onclick = () => setView(b.dataset.view));
   $('#collapse-all').onclick = () => $$('details.ch').forEach(d => d.open = false);

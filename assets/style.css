@@ -109,7 +109,6 @@ details.sec li{margin:3px 0}
 .badge{font-weight:700;padding:1px 8px;border-radius:999px;font-size:11px;color:#fff}
 .b-期刊论文{background:var(--t-paper)}.b-综述\/荟萃{background:var(--t-review)}.b-会议{background:var(--t-conf)}
 .venue{font-weight:700;color:var(--ink);font-style:italic}
-.src{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 5px}
 .secno{font-variant-numeric:tabular-nums}
 .it h5{margin:6px 0 2px;font-size:15px;line-height:1.45}
 .it .orig{font-size:13px;color:var(--muted);margin:0 0 6px}
