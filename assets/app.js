@@ -10,11 +10,12 @@
 
   /* ---------- header ---------- */
   $('#h-range').textContent = `${D.weeks.at(-1).s} 至 ${D.weeks[0].e}`;
+  $('#h-nweeks').textContent = D.weeks.length;
   $('#gen').textContent = D.gen;
   const st = D.stats;
   $('#stats').innerHTML = [
     [st.total, '去重后条目'], [st.types['期刊论文'], '期刊论文'], [st.types['综述/荟萃'], '综述 / 荟萃'],
-    [st.types['会议'], '会议报告 / 摘要'], [D.chapters.length, '章 · 5 篇'], [105, '自然周'],
+    [st.types['会议'], '会议报告 / 摘要'], [D.chapters.length, '章 · 5 篇'], [D.weeks.length, '自然周'],
   ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
 
   /* ---------- filtering ---------- */
@@ -179,7 +180,7 @@
       });
     });
     h += '</div>';
-    $('#view-heat').innerHTML = `<div class="heat-wrap"><h3 style="margin-top:0">16 章 × 105 周 进展分布</h3>
+    $('#view-heat').innerHTML = `<div class="heat-wrap"><h3 style="margin-top:0">16 章 × ${D.weeks.length} 周 进展分布</h3>
       <p style="color:var(--muted);font-size:13px;margin-top:0">每格为一章在一个自然周内的收录条数（受上方筛选影响）。点击格子跳转到对应章节与周次。</p>${h}
       <div class="legend">少 <i style="background:var(--soft)"></i><i style="background:color-mix(in srgb,var(--accent) 35%,transparent)"></i><i style="background:color-mix(in srgb,var(--accent) 65%,transparent)"></i><i style="background:var(--accent)"></i> 多</div></div>`;
     $$('#view-heat [data-go]').forEach(e => e.onclick = () => goto(+e.dataset.go, e.dataset.w));
@@ -196,7 +197,7 @@
         <li><b>进展条目</b>：按 DOI、PMID 和标题去重。部分条目在核心观点之下附“补充要点”。</li>
         <li><b>会议</b>：会议条目注明日期口径（如大会排期、海报场次、论文集出版日），有会议主页时附链接。</li>
         <li><b>小节归属</b>：部分条目原本只标注到章，按与各小节内容的相近程度归入小节，仅供参考。</li>
-        <li><b>周次</b>：统一使用 ISO 自然周（周一到周日），范围是 ${D.weeks.at(-1).w}（${D.weeks.at(-1).s}）到 ${D.weeks[0].w}（${D.weeks[0].e}），共 105 周。没有收录的周默认隐藏，可以用“显示无进展的空周”打开。</li>
+        <li><b>周次</b>：统一使用 ISO 自然周（周一到周日），范围是 ${D.weeks.at(-1).w}（${D.weeks.at(-1).s}）到 ${D.weeks[0].w}（${D.weeks[0].e}），共 ${D.weeks.length} 周。没有收录的周默认隐藏，可以用“显示无进展的空周”打开。</li>
         <li><b>核心观点</b>：每条不超过 200 字。</li>
       </ul>
       <h3>使用提示</h3>
