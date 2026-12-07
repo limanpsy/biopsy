@@ -28,7 +28,7 @@ for f in sys.argv[2:]:
         D['items'].append(dict(id=doi or 'W-' + ntitle(r['title'])[:40], ch=int(r['ch']), sec=r['sec'], type=typ, label=typ,
             date=r['date'], week=isow(r['date']), title=r['title'], cn='', venue=r['venue'], authors=au, cite=cite,
             url=r.get('url') or (f'https://doi.org/{doi}' if doi else ''), core=r['core'][:200], core2='',
-            note='会议报告' if typ == '会议' else '在线发表', agenda=r.get('agenda', '')))
+            note=r.get('note') or ('会议报告' if typ == '会议' else '在线发表'), agenda=r.get('agenda', '')))
         seen |= keys; added += 1
 D['items'].sort(key=lambda x: (x['date'], x['id']), reverse=True)
 # 周表延伸到最新条目所在周
